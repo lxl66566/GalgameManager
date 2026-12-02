@@ -1,4 +1,4 @@
-import { A, useLocation } from '@solidjs/router'
+import { useLocation, useNavigate } from '@solidjs/router'
 import { createMemo, splitProps, type JSX } from 'solid-js'
 
 import { cn } from '~/lib/utils'
@@ -11,13 +11,38 @@ interface SidebarItemProps extends JSX.AnchorHTMLAttributes<HTMLAnchorElement> {
 
 const SidebarItem = (props: SidebarItemProps) => {
   const location = useLocation()
+  const navigate = useNavigate()
   // Active is derived from the current path so the icon/label colours can
   // react too, not just the anchor's own class.
   const active = createMemo(() => location.pathname === props.href)
   const [local, others] = splitProps(props, ['label', 'icon', 'href', 'class'])
 
+  // @solidjs/router's native anchor interception skips non-http(s) origins,
+  // but Linux/macOS production builds serve the app from `tauri://localhost`
+  // (Windows is `http://tauri.localhost`). There a bare click would fall
+  // through to a native navigation and reload the whole document — re-running
+  // app startup (remote config check, update check, listeners) and
+  // re-initializing the store from the startup-baked __INITIAL_CONFIG__.
+  // Handle primary clicks ourselves; keep default behaviour for modified /
+  // non-primary clicks.
+  const handleClick = (e: MouseEvent) => {
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.shiftKey
+    ) {
+      return
+    }
+    e.preventDefault()
+    navigate(local.href)
+  }
+
   return (
-    <A
+    <a
+      aria-current={active() ? 'page' : undefined}
       class={cn(
         'group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 ease-in-out outline-none',
         'text-sm font-medium',
@@ -27,9 +52,9 @@ const SidebarItem = (props: SidebarItemProps) => {
         'focus-visible:ring-2 focus-visible:ring-slate-400 dark:focus-visible:ring-slate-600',
         local.class
       )}
-      end
       href={local.href}
       {...others}
+      onClick={handleClick}
     >
       {/* Fixed-width icon container: prevents jitter as the label shows/hides */}
       <span
@@ -46,7 +71,7 @@ const SidebarItem = (props: SidebarItemProps) => {
       <span class="hidden whitespace-nowrap opacity-0 transition-opacity duration-300 md:block md:opacity-100">
         {local.label}
       </span>
-    </A>
+    </a>
   )
 }
 
