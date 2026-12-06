@@ -505,14 +505,23 @@ export default function GameEditModal(props: GameEditModalProps) {
             </Button>
             <Button
               onClick={() => {
+                // Resolve the live store game by id at save time: a
+                // config://updated reconcile while the modal was open
+                // replaces the store's game objects, detaching the open-time
+                // `props.gameInfo` reference — passing that to
+                // refreshBackendOwnedFields would ship stale backend-owned
+                // fields and revert the backend's writes.
+                const liveGame = isEditMode()
+                  ? config.games.find(g => g.id === localGame.id)
+                  : undefined
                 // Submit with backend-owned fields (useTime, dailyPlaytime,
                 // lastPlayedTime, lastUploadTime) taken from the live store
                 // unless the user edited them — otherwise a play session
                 // that ended while the modal was open would be reverted by
                 // the diff in replaceGame.
                 props.confirm(
-                  isEditMode() && props.gameInfo
-                    ? refreshBackendOwnedFields(baseGame, localGame, props.gameInfo)
+                  liveGame
+                    ? refreshBackendOwnedFields(baseGame, localGame, liveGame)
                     : localGame
                 )
               }}

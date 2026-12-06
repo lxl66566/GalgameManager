@@ -6,7 +6,7 @@ priority: 2
 type: task
 tags: [rust, windows, testing]
 created_at: 2026-11-28T16:10:44.5508388Z
-updated_at: 2026-11-28T16:10:44.5508388Z
+updated_at: 2026-12-08T22:35:00.000000000Z
 ---
 ## Context
 
@@ -26,7 +26,7 @@ Impact: `cargo test`, including the `cargo test export_bindings` step from AGENT
 
 ## Notes
 
-Local workaround used meanwhile (none of it is committed): relink the harness with an embedded manifest, then run the exe directly from `src-tauri` so ts-rs still exports into `src-tauri/bindings`.
+Local workaround used meanwhile (none of it is committed): relink the harness with an embedded manifest, then run the exe directly from `src-tauri` so ts-rs still exports into `src-tauri/bindings`. Verified working 2026-12-08 with the full lib harness + export_bindings; note the no-space `-Clink-arg=` form — the spaced form passed through a shell wrapper got split and rustc treated `EMBED` as an input filename.
 
 ```
 cd src-tauri
@@ -34,4 +34,4 @@ cargo rustc --lib --profile test -- -C link-arg=/MANIFEST:EMBED -C link-arg=/MAN
 ./target/debug/build/GalgameManager/<hash>/out/app_lib-<hash>.exe [filter]
 ```
 
-A plain `cargo test` rebuilds the manifest-less harness, and running the exe from another working directory writes `bindings/` there. An external `<exe>.manifest` next to the exe did not help.
+A plain `cargo test` rebuilds the manifest-less harness, and running the exe from another working directory writes `bindings/` there. An external `<exe>.manifest` next to the exe did not help. The harness exe hash changes per rebuild; pick the newest under `target/debug/build/GalgameManager/*/out/`.

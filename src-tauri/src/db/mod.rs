@@ -533,6 +533,27 @@ mod tests {
     }
 
     #[test]
+    fn patch_from_frontend_json_applies_use_time_and_daily_playtime() {
+        // Round-trip the exact wire JSON the TS side sends (editGamePlaytime /
+        // the game-edit dialog diff): verifies the serde shape (camelCase,
+        // tuple Duration, tagged list ops) end-to-end, not just the Rust types.
+        let mut backend = config_with_games(&[(1, 100, None)]);
+        let patch: ConfigPatch = serde_json::from_value(serde_json::json!({
+            "games": [{ "op": "modify", "id": 1u32, "value": {
+                "useTime": [5400, 0],
+                "dailyPlaytime": { "2026-01-01": 3600 }
+            }}]
+        }))
+        .unwrap();
+        backend.apply(patch);
+        assert_eq!(backend.games[0].use_time, Duration::seconds(5400));
+        assert_eq!(
+            backend.games[0].daily_playtime.get("2026-01-01"),
+            Some(&3600)
+        );
+    }
+
+    #[test]
     fn patch_modify_unknown_id_is_silently_ignored() {
         // Stale op against a game the backend has already deleted must not
         // panic and must leave the config untouched.
