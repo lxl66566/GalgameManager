@@ -87,7 +87,15 @@ export default function GameEditModal(props: GameEditModalProps) {
     baseGame.plugins = autoPlugins.length > 0 ? autoPlugins : []
   }
 
-  const [localGame, setLocalGame] = createStore<Game>(baseGame)
+  // A Solid store adopts the object it is given as its backing data: every
+  // setLocalGame write would land in `baseGame` itself, corrupting the
+  // open-time snapshot `refreshBackendOwnedFields` diffs against at save
+  // time — an edit would alias the snapshot, read as "untouched", and be
+  // silently replaced with the live store values. Clone so the snapshot
+  // stays frozen (the outer structuredClone only decouples the original
+  // config store, not this dialog's own draft from its snapshot).
+
+  const [localGame, setLocalGame] = createStore<Game>(structuredClone(baseGame))
 
   // Buffer the input value so each keystroke doesn't retrigger an image load
   // eslint-disable-next-line solid/reactivity -- used once for initial signal value
