@@ -364,7 +364,10 @@ const StatisticsPage: Component = () => {
                  tall ones; whatever is left goes to the list, which scrolls
                  internally. The chart's height is reactive (ResizeObserver
                  inside), so it always fills this flex item. */}
-              <div class="flex max-h-[420px] min-h-[200px] flex-[3] flex-col rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+              <div
+                class="flex max-h-[420px] min-h-[200px] flex-[3] flex-col rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+                data-testid="stats-chart"
+              >
                 <StackedPlaytimeChart
                   data={bucketData()}
                   focusGameId={focusGameId()}
@@ -379,7 +382,10 @@ const StatisticsPage: Component = () => {
                  Takes the remaining ~40% of the viewport and scrolls
                  internally. min-h-0 lets it shrink below its content so the
                  chart's min-h always wins when the window is short. */}
-              <div class="flex min-h-0 flex-[2] flex-col rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+              <div
+                class="flex min-h-0 flex-[2] flex-col rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+                data-testid="stats-game-bars"
+              >
                 <h2 class="mb-2 shrink-0 text-sm font-semibold text-gray-700 dark:text-gray-300">
                   {t('stats.perGameTitle')}
                 </h2>

@@ -139,6 +139,10 @@ dist
 # SvelteKit build / generate output
 .svelte-kit
 
+# Playwright
+
+e2e/.report/
+
 # Tauri
 
 src-tauri/gen
