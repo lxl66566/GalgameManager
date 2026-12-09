@@ -250,8 +250,8 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1(@solidjs/web@2.0.4(solid-js@1.9.20))(solid-js@1.9.20)
       '@solidjs/router':
-        specifier: ^1.0.3
-        version: 1.0.3(solid-js@1.9.20)
+        specifier: ^2.0.0
+        version: 2.0.1(@solidjs/web@2.0.4(solid-js@1.9.20))(solid-js@1.9.20)
       '@tauri-apps/cli':
         specifier: ^2.12.6
         version: 2.12.6
@@ -1096,10 +1096,15 @@ packages:
     peerDependencies:
       solid-js: ^1.6.12
 
-  '@solidjs/router@1.0.3':
-    resolution: {integrity: sha512-EULOxZNMGISNgQU+uXLtt6o4X5bIE+0HiPW0gGSOyl3HJmyClSDDHLGJ5JTHkbiyUSc6DttVvnVZYfK1a+70BA==}
+  '@solidjs/router@2.0.1':
+    resolution: {integrity: sha512-XFmb2A08mcvSnhKoM4x16Kt6olZMlnDUlzHA3w8nX3gpxPxOs40YP07rH2uNuTliTU7lavkcKIlpQzWzRi4yDw==}
     peerDependencies:
-      solid-js: ^1.8.6
+      '@solidjs/web': ^2.0.0
+      filesystem-routing: '>=0.4.0'
+      solid-js: ^2.0.0
+    peerDependenciesMeta:
+      filesystem-routing:
+        optional: true
 
   '@solidjs/web@2.0.4':
     resolution: {integrity: sha512-E7bEnI/+z5Lj8fthibMbud8zXbdn5fc0/QJpC4kruxmVIwj/FyrkgiMVqfBmILjaYtKXD3QNEZCKyTV3agbH5A==}
@@ -3388,8 +3393,9 @@ snapshots:
     dependencies:
       solid-js: 1.9.20
 
-  '@solidjs/router@1.0.3(solid-js@1.9.20)':
+  '@solidjs/router@2.0.1(@solidjs/web@2.0.4(solid-js@1.9.20))(solid-js@1.9.20)':
     dependencies:
+      '@solidjs/web': 2.0.4(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solidjs/web@2.0.4(solid-js@1.9.20)':
