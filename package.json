@@ -37,7 +37,7 @@
     "d3-transition": "^3.0.2",
     "dayjs": "^1.11.23",
     "jiti": "^2.7.0",
-    "solid-js": "^1.9.20",
+    "solid-js": "^2.0.0",
     "solid-toast": "^0.5.0",
     "tailwind-merge": "^3.7.1",
     "unocss-preset-scrollbar-hide": "^1.0.1",
