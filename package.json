@@ -61,7 +61,7 @@
     "eslint-plugin-solid": "^0.20.1",
     "lightningcss": "1.33.0",
     "lint-staged": "^17.6.2",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.95.0",
     "simple-git-hooks": "^2.14.0",
     "solid-icons": "^2.0.0",
@@ -82,5 +82,5 @@
       "oxfmt --no-error-on-unmatched-pattern"
     ]
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.29.0"
 }

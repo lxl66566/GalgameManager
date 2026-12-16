@@ -5,6 +5,21 @@
     {
       "packageNames": ["windows", "windows-result", "typescript"],
       "enabled": false
+    },
+    {
+      "description": "Solid 2 upgrade is tracked in .agents/todograph/upgrade-solidjs-2.md; un-pin these together",
+      "packageNames": [
+        "solid-js",
+        "@solidjs/web",
+        "@kobalte/core",
+        "@solidjs/router",
+        "solid-toast",
+        "solid-icons",
+        "@solid-primitives/i18n",
+        "vite-plugin-solid",
+        "virtua"
+      ],
+      "enabled": false
     }
   ]
 }
