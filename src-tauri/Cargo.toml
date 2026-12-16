@@ -38,7 +38,7 @@ include_assets            = { version = "1", default-features = false, features 
 indexmap                  = { version = "2", features = ["serde"] }
 log                       = "0.4"
 machine-uid               = "0.6"
-opendal                   = { version = "0.59", features = ["services-fs", "services-s3", "services-webdav"] }
+opendal                   = { version = "0.60", features = ["services-fs", "services-s3", "services-webdav"] }
 opener                    = "0.9"
 parking_lot               = "0.13"
 pathdiff                  = "0.2"
