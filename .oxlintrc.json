@@ -26,5 +26,13 @@
     "browser": true,
     "es2024": true
   },
+  "overrides": [
+    {
+      "files": ["e2e/**/*.ts"],
+      "rules": {
+        "eslint/no-await-in-loop": "off"
+      }
+    }
+  ],
   "ignorePatterns": ["dist/**", "src-tauri/**", "node_modules/**", "coverage/**"]
 }
