@@ -17,10 +17,12 @@
     "fmt:check": "oxfmt --check",
     "fmt": "oxfmt",
     "lint": "oxlint .",
-    "lint:full": "oxlint . && eslint src",
+    "lint:full": "oxlint . && eslint src e2e",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "pnpm run build && playwright test -c e2e/playwright.config.ts",
+    "e2e:headed": "playwright test -c e2e/playwright.config.ts --headed",
     "verify": "pnpm run fmt:check && pnpm run lint:full && pnpm run check && pnpm run test && pnpm run build"
   },
   "dependencies": {
@@ -46,6 +48,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@lxl66566/eslint-plugin-import-purity": "^0.1.0",
+    "@playwright/test": "1.64.1",
     "@solid-primitives/i18n": "^3.0.1",
     "@solidjs/router": "^1.0.3",
     "@tauri-apps/cli": "^2.12.6",
