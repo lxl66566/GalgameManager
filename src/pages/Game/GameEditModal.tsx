@@ -190,6 +190,8 @@ export default function GameEditModal(props: GameEditModalProps) {
           variant: 'danger'
         }
       ],
+      // Confirmation toasts wait for an explicit decision.
+      duration: Infinity,
       message: t('ui.confirm') + ' ' + t('game.edit.deleteGame') + '?',
       title: t('game.edit.deleteGame'),
       variant: 'warning'

@@ -19,6 +19,8 @@ const genSVGCubicBezier = (curve: string) => ({
 export interface CustomToastOptions {
   actions?: ToastAction[]
   closable?: boolean
+  /** Auto-dismiss delay in ms. Defaults to 8000; loading toasts never expire. */
+  duration?: number
   message: JSX.Element | string
   title?: string
   toastId?: string
@@ -224,6 +226,7 @@ export const myToast = (props: CustomToastOptions) => {
   const {
     actions = [],
     closable = false,
+    duration: durationProp,
     message,
     title,
     toastId,
@@ -232,12 +235,9 @@ export const myToast = (props: CustomToastOptions) => {
   } = props
   /* eslint-enable solid/reactivity */
 
-  // Action toasts (confirm / undo) demand an explicit user decision: they must
-  // not auto-dismiss under the reader, and the close button guarantees an
-  // opt-out when the user declines to act.
-  const hasActions = actions.length > 0
-  const duration = variant === 'loading' || hasActions ? Infinity : 8000
-  const showClose = hasActions || closable
+  const duration = durationProp ?? (variant === 'loading' ? Infinity : 8000)
+  // Persistent toasts have no auto-dismiss, so they need an explicit opt-out.
+  const showClose = closable || duration === Infinity
 
   toast.custom(
     t => {

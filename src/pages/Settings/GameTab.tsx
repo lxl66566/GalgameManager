@@ -159,6 +159,8 @@ export const GameTab: Component = () => {
           variant: 'danger'
         }
       ],
+      // Confirmation toasts wait for an explicit decision.
+      duration: Infinity,
       message: t('settings.timestat.clearDailyStatDesc'),
       title: t('settings.timestat.clearDailyStat'),
       variant: 'warning'

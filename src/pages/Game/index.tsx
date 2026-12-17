@@ -340,6 +340,8 @@ const GamePage = (): JSX.Element => {
             variant: 'danger'
           }
         ],
+        // Confirmation toast: wait for an explicit decision.
+        duration: Infinity,
         message: `${t('hint.deleteGameFailedConfirm')} (${errToStr(error)})`,
         title: t('hint.deleteGameFailed'),
         variant: 'error'
