@@ -39,6 +39,11 @@ A cross-platform game launcher based on Tauri + SolidJS, designed for managing, 
 
 ## Changelog
 
+### v1.4.5
+
+- Critical fix: Edits in the game edit dialog were silently discarded
+- Fix: Switching sidebar navigation reloaded the page on Linux; wrong toast duration on successful config sync
+
 ### v1.4.4
 
 - Critical fix: Bar chart on the Statistics page does not display

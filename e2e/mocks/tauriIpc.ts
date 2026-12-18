@@ -112,7 +112,7 @@ export function installTauriMocks(opts: E2eMockOptions): void {
 
   const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     apply_remote_config: () => [null, false],
-    check_update: () => ({ current: '1.4.4', type: 'upToDate' }),
+    check_update: () => ({ current: '1.4.5', type: 'upToDate' }),
     config_was_corrupted: () => false,
     device_id: () => 'e2e-device-0000',
     get_config: () => structuredClone(config),
