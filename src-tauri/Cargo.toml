@@ -70,7 +70,7 @@ ts-rs                     = {
   version  = "12.0",
   features = ["chrono-impl", "format", "indexmap-impl", "no-serde-warnings"]
 }
-walkdir                   = "2"
+walkdir                   = "3"
 # tauri-plugin-sql  = { version = "2.2.0", features = ["sqlite"] }
 
 [dev-dependencies]
