@@ -109,7 +109,7 @@ export const VOICE_SPEEDUP_PLUGIN: PluginDefinition<'voiceSpeedup'> = {
       }
     ],
     nameKey: 'plugin.voiceSpeedup.name',
-    version: '1.4.5'
+    version: '1.4.6'
   },
   MetaEditor: AutoAddMetaEditor,
   metaKey: 'voiceSpeedup'

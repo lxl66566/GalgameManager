@@ -87,7 +87,7 @@ export const TRANSLATOR_PLUGIN: PluginDefinition<'translator'> = {
       }
     ],
     nameKey: 'plugin.translator.name',
-    version: '1.4.5'
+    version: '1.4.6'
   },
   MetaEditor: AutoAddMetaEditor,
   metaKey: 'translator'

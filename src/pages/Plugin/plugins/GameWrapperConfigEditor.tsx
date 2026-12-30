@@ -78,7 +78,7 @@ export const GAME_WRAPPER_PLUGIN: PluginDefinition<'gameWrapper'> = {
     id: 'gameWrapper',
     links: [],
     nameKey: 'plugin.gameWrapper.name',
-    version: '1.4.5'
+    version: '1.4.6'
   },
   MetaEditor: AutoAddMetaEditor,
   metaKey: 'gameWrapper'

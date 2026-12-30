@@ -39,6 +39,10 @@ A cross-platform game launcher based on Tauri + SolidJS, designed for managing, 
 
 ## Changelog
 
+### v1.4.6
+
+- configurable main-window close-button behavior (hide to tray / exit)
+
 ### v1.4.5
 
 - Critical fix: Edits in the game edit dialog were silently discarded

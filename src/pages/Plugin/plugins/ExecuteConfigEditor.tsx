@@ -176,7 +176,7 @@ export const EXECUTE_PLUGIN: PluginDefinition<'execute'> = {
     id: 'execute',
     links: [],
     nameKey: 'plugin.execute.name',
-    version: '1.4.5'
+    version: '1.4.6'
   },
   MetaEditor: AutoAddMetaEditor,
   metaKey: 'execute'
