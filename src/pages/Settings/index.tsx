@@ -3,12 +3,12 @@ import { createSignal, Match, Switch, type Component } from 'solid-js'
 
 import { useI18n } from '~/i18n'
 
-import { AppearanceTab } from './AppearanceTab'
 import { DeviceTab } from './DeviceTab'
 import { GameTab } from './GameTab'
+import { PreferencesTab } from './PreferencesTab'
 import { StorageTab } from './StorageTab'
 
-type TabKey = 'appearance' | 'device' | 'game' | 'general'
+type TabKey = 'device' | 'game' | 'general' | 'preferences'
 
 // Module-level signal: survives SettingsPage mount/unmount cycles caused by
 // route changes, so switching away and back keeps the active sub-page.
@@ -30,7 +30,7 @@ export const SettingsPage: Component = () => {
             { key: 'general', label: t('settings.tabs.general') },
             { key: 'game', label: t('settings.tabs.game') },
             { key: 'device', label: t('settings.tabs.device') },
-            { key: 'appearance', label: t('settings.tabs.appearance') }
+            { key: 'preferences', label: t('settings.tabs.preferences') }
           ]}
           onChange={setActiveTab}
           value={activeTab()}
@@ -49,8 +49,8 @@ export const SettingsPage: Component = () => {
             <Match when={activeTab() === 'device'}>
               <DeviceTab />
             </Match>
-            <Match when={activeTab() === 'appearance'}>
-              <AppearanceTab />
+            <Match when={activeTab() === 'preferences'}>
+              <PreferencesTab />
             </Match>
           </Switch>
         </div>

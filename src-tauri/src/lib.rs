@@ -8,6 +8,7 @@ rust_i18n::i18n!("locales", fallback = "en-US");
 
 pub mod archive;
 mod bindings;
+mod close_behavior;
 pub mod color;
 pub mod db;
 pub mod error;
@@ -24,21 +25,23 @@ pub mod utils;
 use bindings::{
     apply_remote_config, archive, check_update, clean_current_operator, clear_all_cover_colors,
     clear_all_daily_playtime, config_was_corrupted, delete_archive, delete_archive_all,
-    delete_local_archive, delete_local_archive_all, device_id, exec, extract, get_config,
-    get_remote_config, is_game_running, list_archive, list_local_archive, list_steam_games, log,
-    open_game_dir, patch_config, paths_exist, prepare_image, pull_archive,
-    refresh_all_cover_colors, rename_local_archive, rename_remote_archive, resolve_var,
-    running_game_ids, save_config, test_storage_connection, upload_archive, upload_config,
+    delete_local_archive, delete_local_archive_all, device_id, exec, extract, get_close_behavior,
+    get_config, get_remote_config, is_game_running, list_archive, list_local_archive,
+    list_steam_games, log, open_game_dir, patch_config, paths_exist, prepare_image, pull_archive,
+    refresh_all_cover_colors, rename_local_archive, rename_remote_archive, request_close,
+    resolve_var, running_game_ids, save_config, set_close_behavior, test_storage_connection,
+    upload_archive, upload_config,
 };
 use log::{error, info, warn};
 use rust_i18n::t;
 use sync::UploadConfigStatus;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, generate_context};
+use tauri::{AppHandle, Emitter as _, Manager, WebviewUrl, WebviewWindowBuilder, generate_context};
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_window_state::{AppHandleExt, StateFlags, WindowExt};
 
 use crate::{
-    db::{CONFIG, CONFIG_DIR},
+    close_behavior::CloseBehavior,
+    db::CONFIG,
     logging::{LOG_HANDLE, init_logger},
 };
 
@@ -68,6 +71,9 @@ pub fn run() {
             save_config,
             patch_config,
             device_id,
+            get_close_behavior,
+            set_close_behavior,
+            request_close,
             resolve_var,
             log,
             list_local_archive,
@@ -163,43 +169,7 @@ pub fn run() {
                 ..
             } => {
                 api.prevent_close();
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.hide();
-                }
-                // minimize notification
-                let seen_path = CONFIG_DIR.join("minimize_seen");
-                if !seen_path.exists() {
-                    notify(app, env!("CARGO_PKG_NAME"), &t!("notify.minimized"));
-                    _ = std::fs::File::create(seen_path);
-                }
-
-                // upload config. Skipped when no storage backend is
-                // configured: uploading would just fail and pop a scary
-                // "Sync Failed" notification.
-                if CONFIG.lock().settings.storage.is_not_set() {
-                    info!("[minimize] storage not configured, skipping config upload");
-                } else {
-                    let app = app.clone();
-                    tauri::async_runtime::spawn(async move {
-                        info!("[minimize] uploading config...");
-                        let res = upload_config(app.clone(), true).await;
-                        match &res {
-                            Ok(UploadConfigStatus::Uploaded) => {
-                                info!("[minimize] upload config success");
-                            },
-                            Ok(UploadConfigStatus::LocalClean) => {
-                                warn!("[minimize] local clean, skip upload");
-                            },
-                            Ok(UploadConfigStatus::Conflict) => {
-                                warn!("[minimize] conflict detected");
-                            },
-                            Err(e) => {
-                                error!("[minimize] failed to upload config: {e}");
-                            },
-                        }
-                        notify_upload_result(&app, &res);
-                    });
-                }
+                handle_close_request(app);
             },
             tauri::RunEvent::ExitRequested { api, code, .. } => {
                 _ = app.save_window_state(StateFlags::all());
@@ -223,7 +193,7 @@ pub fn run() {
                 // Flush config before anything else so a pending throttled
                 // write is never lost on exit.
                 db::saver::ConfigSaver::force_save_blocking("app_exit");
-                if code == Some(114514) {
+                if code == Some(EXIT_SYNC_CODE) {
                     if let Some(window) = app.get_webview_window("main") {
                         let _ = window.minimize();
                     }
@@ -235,6 +205,74 @@ pub fn run() {
             },
             _ => (),
         });
+}
+
+/// Emitted when the main window is closed while no close behavior is
+/// stored on this machine yet; the frontend answers with a one-time dialog
+/// (`CloseBehaviorPrompt`) and then calls `request_close`.
+const CLOSE_PROMPT_EVENT: &str = "close://prompt";
+
+/// Exit code routed to the sync-then-exit path in `ExitRequested` (also used
+/// by the tray "Quit" item).
+pub(crate) const EXIT_SYNC_CODE: i32 = 114514;
+
+/// Decide what a main-window close request does, based on the local close
+/// behavior preference. Shared by the window close event and the
+/// `request_close` command (the dialog's follow-up after choosing).
+pub(crate) fn handle_close_request(app: &AppHandle) {
+    match close_behavior::load() {
+        Some(behavior) => apply_close_behavior(app, behavior),
+        None => {
+            if let Err(e) = app.emit(CLOSE_PROMPT_EVENT, ()) {
+                warn!("emit {CLOSE_PROMPT_EVENT} failed: {e}");
+                minimize_to_tray(app);
+            }
+        },
+    }
+}
+
+/// Carry out a close-button behavior: exit through the sync-on-exit path or
+/// hide into the tray.
+pub(crate) fn apply_close_behavior(app: &AppHandle, behavior: CloseBehavior) {
+    match behavior {
+        CloseBehavior::Exit => app.exit(EXIT_SYNC_CODE),
+        CloseBehavior::MinimizeToTray => minimize_to_tray(app),
+    }
+}
+
+/// Hide the main window into the tray and upload the config in the
+/// background.
+fn minimize_to_tray(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.hide();
+    }
+
+    // upload config. Skipped when no storage backend is configured:
+    // uploading would just fail and pop a scary "Sync Failed" notification.
+    if CONFIG.lock().settings.storage.is_not_set() {
+        info!("[minimize] storage not configured, skipping config upload");
+    } else {
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            info!("[minimize] uploading config...");
+            let res = upload_config(app.clone(), true).await;
+            match &res {
+                Ok(UploadConfigStatus::Uploaded) => {
+                    info!("[minimize] upload config success");
+                },
+                Ok(UploadConfigStatus::LocalClean) => {
+                    warn!("[minimize] local clean, skip upload");
+                },
+                Ok(UploadConfigStatus::Conflict) => {
+                    warn!("[minimize] conflict detected");
+                },
+                Err(e) => {
+                    error!("[minimize] failed to upload config: {e}");
+                },
+            }
+            notify_upload_result(&app, &res);
+        });
+    }
 }
 
 /// Sync rust-i18n's global locale from the app config. Called at startup

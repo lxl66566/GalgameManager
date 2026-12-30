@@ -4,7 +4,6 @@
   "tray.openLog": "Open Log Folder",
   "tray.quitNoSync": "Quit (without sync)",
   "tray.quit": "Quit",
-  "notify.minimized": "GalgameManager is running in the background",
   "notify.gamesStillRunning": "%{count} game(s) are still running and will be closed; their playtime has been saved",
   "notify.syncedTitle": "✅ Synced",
   "notify.syncedBody": "Configuration uploaded successfully",

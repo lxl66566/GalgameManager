@@ -11,6 +11,7 @@ import { IoSettingsOutline } from 'solid-icons/io'
 import { createEffect, createSignal, lazy, type Component, type JSX } from 'solid-js'
 import { Toaster } from 'solid-toast'
 
+import { CloseBehaviorPrompt } from './components/CloseBehaviorPrompt'
 import { I18nProvider, useI18n, type Locale } from './i18n'
 import Game from './pages/Game'
 import { Sidebar, SidebarItem } from './Sidebar'
@@ -113,6 +114,9 @@ const MainLayout: Component<{ children?: JSX.Element }> = props => {
       <div class="relative h-full min-w-0 flex-1 overflow-hidden p-0 transition-colors duration-200 dark:bg-slate-800 dark:text-gray-400">
         {props.children}
       </div>
+
+      {/* Global dialogs */}
+      <CloseBehaviorPrompt />
     </>
   )
 }

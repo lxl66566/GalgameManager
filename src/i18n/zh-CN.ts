@@ -310,6 +310,17 @@ export const dict: DeepPartial<RawDictionary> = {
         self: '时间显示'
       }
     },
+    closeBehavior: {
+      ask: '每次询问',
+      desc: '点击主窗口关闭按钮时的行为；仅对当前设备生效，不会同步到云端',
+      exit: '直接退出',
+      label: '点击关闭按钮时',
+      minimizeToTray: '隐藏到托盘',
+      promptDesc: '可随时在「设置 → 偏好」中更改关闭行为（仅限本机生效）。',
+      promptTitle: '关闭提示',
+      remember: '记住选择，不再提示',
+      self: '关闭行为'
+    },
     compression: {
       algorithm: '归档格式',
       level: '压缩级别',
@@ -366,10 +377,10 @@ export const dict: DeepPartial<RawDictionary> = {
       Username: '用户名'
     },
     tabs: {
-      appearance: '外观',
       device: '设备',
       game: '游戏',
-      general: '通用'
+      general: '通用',
+      preferences: '偏好'
     },
     timestat: {
       clearDailyStat: '清除每日游玩时长数据',

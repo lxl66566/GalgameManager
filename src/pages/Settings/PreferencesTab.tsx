@@ -1,6 +1,6 @@
-// "Interface" + "Statistics" + "Time Display" sub-sections. The time display
-// section lets the user pick an independent language for the home-page
-// timestamps and switch between relative ("2d ago") and absolute
+// "Interface" + "Statistics" + "Time Display" + "Close Behavior" sub-sections.
+// The time display section lets the user pick an independent language for the
+// home-page timestamps and switch between relative ("2d ago") and absolute
 // ("2026-06-17 12:34") formatting with a custom pattern.
 import { type ThemeMode } from '@bindings/ThemeMode'
 import { type TimeFormat } from '@bindings/TimeFormat'
@@ -21,7 +21,9 @@ import { createMemo, type Component } from 'solid-js'
 import { resolveTimeLanguage, useI18n } from '~/i18n'
 import { useConfig } from '~/store'
 
-export const AppearanceTab: Component = () => {
+import { CloseBehaviorSection } from './CloseBehaviorSection'
+
+export const PreferencesTab: Component = () => {
   const { actions, config } = useConfig()
   const { setColorMode } = useColorMode()
   const { t } = useI18n()
@@ -83,6 +85,8 @@ export const AppearanceTab: Component = () => {
       </SettingSection>
 
       <TimeDisplaySection />
+
+      <CloseBehaviorSection />
     </div>
   )
 }

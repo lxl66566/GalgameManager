@@ -12,7 +12,7 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
 
-use crate::db::CONFIG_DIR;
+use crate::{EXIT_SYNC_CODE, db::CONFIG_DIR};
 
 /// Stable tray id so the icon can be looked up again for menu rebuilds.
 const TRAY_ID: &str = "main";
@@ -55,7 +55,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
         .menu(&menu)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "quit_sync" => {
-                app.exit(114514);
+                app.exit(EXIT_SYNC_CODE);
             },
             "quit_nosync" => {
                 app.exit(0);

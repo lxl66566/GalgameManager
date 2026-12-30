@@ -17,6 +17,7 @@ use tauri::{AppHandle, Manager as _};
 
 use crate::{
     archive::{ArchiveInfo, archive_impl, restore_impl},
+    close_behavior::{self, CloseBehavior},
     db::{
         CONFIG, Config, ConfigPatch,
         device::{DEVICE_UID, ResolveVar as _},
@@ -102,6 +103,37 @@ pub fn patch_config(app: AppHandle, patch: ConfigPatch) -> Result<()> {
 pub fn device_id() -> &'static str {
     *DEVICE_UID
 }
+
+// region close behavior
+
+/// Local (never synced) close-button behavior for this machine. `None`
+/// means not chosen yet — the next close request prompts the user.
+#[tauri::command]
+#[must_use]
+pub fn get_close_behavior() -> Option<CloseBehavior> {
+    close_behavior::load()
+}
+
+/// Store the close behavior; `None` resets to "ask on every close"
+/// (re-enables the first-close dialog).
+#[tauri::command]
+pub fn set_close_behavior(behavior: Option<CloseBehavior>) -> Result<()> {
+    close_behavior::store(behavior)
+}
+
+/// Apply a close behavior picked in the first-close dialog. The choice is
+/// persisted unless `remember` is false, which keeps the prompt enabled for
+/// the next close.
+#[tauri::command]
+pub fn request_close(app: AppHandle, behavior: CloseBehavior, remember: bool) -> Result<()> {
+    if remember {
+        close_behavior::store(Some(behavior))?;
+    }
+    crate::apply_close_behavior(&app, behavior);
+    Ok(())
+}
+
+// endregion close behavior
 
 #[tauri::command]
 pub fn resolve_var(s: &str) -> Result<String> {

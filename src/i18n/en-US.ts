@@ -315,6 +315,18 @@ export const dict = {
         self: 'Time Display'
       }
     },
+    closeBehavior: {
+      ask: 'Ask every time',
+      desc: 'What happens when the main window is closed; applies to this device only and is not synced',
+      exit: 'Quit',
+      label: 'When closing the window',
+      minimizeToTray: 'Hide to tray',
+      promptDesc:
+        'You can change this any time in Settings → Preferences (this device only).',
+      promptTitle: 'Close Behavior',
+      remember: 'Remember my choice',
+      self: 'Close Behavior'
+    },
     compression: {
       algorithm: 'Archive Format',
       level: 'Compression Level',
@@ -374,10 +386,10 @@ export const dict = {
       Username: 'Username'
     },
     tabs: {
-      appearance: 'Appearance',
       device: 'Device',
       game: 'Game',
-      general: 'General'
+      general: 'General',
+      preferences: 'Preferences'
     },
     timestat: {
       clearDailyStat: 'Clear Daily Playtime Data',

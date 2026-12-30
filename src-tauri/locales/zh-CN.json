@@ -4,7 +4,6 @@
   "tray.openLog": "打开日志文件夹",
   "tray.quitNoSync": "退出（不同步）",
   "tray.quit": "退出",
-  "notify.minimized": "GalgameManager 正在后台运行",
   "notify.gamesStillRunning": "%{count} 个游戏仍在运行，将被强制关闭；其游玩时长已保存",
   "notify.syncedTitle": "✅ 已同步",
   "notify.syncedBody": "配置上传成功",
